@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music or Me?</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #121212, #2a1b3d);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        .container {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            max-width: 450px;
+            width: 90%;
+        }
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        .btn {
+            background-color: #a445b2;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            margin: 10px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            background-color: #d4145a;
+            transform: scale(1.05);
+        }
+        .hidden {
+            display: none;
+        }
+        .choice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        #result-text {
+            font-weight: bold;
+            margin-top: 15px;
+            color: #ffde59;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Hidden Audio Player element -->
+<audio id="bg-music"></audio>
+
+<div class="container">
+    <!-- Step 1: The Initial Question -->
+    <div id="step1">
+        <h2>Music or me?</h2>
+        <button class="btn" onclick="goToStep2()">Music</button>
+        <button class="btn" onclick="goToStep2()">Me</button>
+    </div>
+
+    <!-- Step 2: The Response & Quiz Intro -->
+    <div id="step2" class="hidden">
+        <h2>You should've chosen music because I am your music to your lonely life. 🎵</h2>
+        <button class="btn" onclick="goToStep3()">Guess my fav songs</button>
+    </div>
+
+    <!-- Step 3: The Interactive Guessing Game -->
+    <div id="step3" class="hidden">
+        <h2>Guess my favorite song! 🤔</h2>
+        <div class="choice-list">
+            <!-- pass parameters: checkAnswer(isCorrect, songTitle, audioUrl) -->
+            <button class="btn" onclick="checkAnswer(false, 'Back to December', 'back-to-december.mp3')">Back to December</button>
+            <button class="btn" onclick="checkAnswer(true, 'Cruel Summer', 'cruel-summer.mp3')">Cruel Summer</button>
+            <button class="btn" onclick="checkAnswer(false, 'Style', 'style.mp3')">Style</button>
+            <button class="btn" onclick="checkAnswer(false, 'Blank Space', 'blank-space.mp3')">Blank Space</button>
+        </div>
+        <p id="result-text"></p>
+    </div>
+</div>
+
+<script>
+    function goToStep2() {
+        document.getElementById('step1').classList.add('hidden');
+        document.getElementById('step2').classList.remove('hidden');
+    }
+
+    function goToStep3() {
+        document.getElementById('step2').classList.add('hidden');
+        document.getElementById('step3').classList.remove('hidden');
+    }
+
+    function checkAnswer(isCorrect, songName, audioUrl) {
+        const resultElement = document.getElementById('result-text');
+        const audioPlayer = document.getElementById('bg-music');
+        
+        // 1. Change the source of the audio player to the chosen song path
+        audioPlayer.src = audioUrl;
+        
+        // 2. Play the audio file immediately 
+        audioPlayer.play().catch(error => {
+            console.log("Playback error: Web browsers require a manual click before music can play auto-run.", error);
+        });
+
+        // 3. Display the text feedback
+        if (isCorrect) {
+            resultElement.innerHTML = `🎉 Correct! Now playing: "${songName}"! 🎧`;
+            resultElement.style.color = "#4edf7a";
+        } else {
+            resultElement.innerHTML = `❌ Nope! But here is a snippet of "${songName}" anyway!`;
+            resultElement.style.color = "#ff4d4d";
+        }
+    }
+</script>
+
+</body>
+</html>
