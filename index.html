@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do You Like Me?</title>
+    <style>
+        body {
+            background-color: #ffeef2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .card {
+            background: white;
+            border: 4px solid #ff6b8b;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0px 10px 30px rgba(255, 107, 139, 0.2);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5;
+            max-width: 400px;
+        }
+
+        .cat-art {
+            white-space: pre;
+            font-weight: bold;
+            font-size: 24px;
+            color: #ff6b8b;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        h1 {
+            color: #4a4a4a;
+            font-size: 26px;
+            margin-bottom: 30px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            position: relative;
+            min-width: 280px;
+            justify-content: center;
+            height: 60px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Courier New', Courier, monospace;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.1s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.9);
+        }
+
+        #yesBtn {
+            background-color: #ff6b8b;
+            color: white;
+        }
+
+        #noBtn {
+            background-color: #a4b0be;
+            color: white;
+            position: fixed;
+            transition: all 0.1s ease;
+        }
+
+        .reasons-box {
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .reason-btn {
+            background: white;
+            border: 2px solid #ff6b8b;
+            color: #ff6b8b;
+            padding: 12px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            font-family: 'Courier New', Courier, monospace;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .reason-btn:hover {
+            background: #ff6b8b;
+            color: white;
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border: 5px solid #ff4757;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 100;
+        }
+
+        .popup h2 {
+            color: #ff4757;
+            font-size: 32px;
+            margin-top: 0;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 24px;
+            pointer-events: none;
+            animation: flyUp 2s linear forwards;
+            z-index: 50;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes flyUp {
+            0% {
+                transform: translateY(100vh) scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-20vh) scale(2) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <pre class="cat-art" id="cat"></pre>
+
+        <h1 id="questionText">Do you like me? 👉👈</h1>
+
+        <div class="btn-group" id="firstScreen">
+            <button class="btn" id="yesBtn">Yes!</button>
+            <button class="btn" id="noBtn">No</button>
+        </div>
+
+        <div class="reasons-box" id="reasonsScreen">
+            <button class="reason-btn" onclick="celebrate()">1. Because you are the cutest! 🥰</button>
+            <button class="reason-btn" onclick="celebrate()">2. You always make me smile. 🤩</button>
+            <button class="reason-btn" onclick="celebrate()">3. Everything is better with you. ❤️</button>
+            <button class="reason-btn" onclick="celebrate()">4. Because you send reels! :(</button>
+        </div>
+    </div>
+
+    <div class="popup" id="victoryPopup">
+        <h2>I knew it!!! ❤️</h2>
+        <p style="font-size: 22px; font-weight: bold; color: #4a4a4a;">
+            i like you too heheheh mwamwamwamwa💋
+        </p>
+    </div>
+
+    <script>
+        const catElement = document.getElementById('cat');
+        const questionText = document.getElementById('questionText');
+        const firstScreen = document.getElementById('firstScreen');
+        const reasonsScreen = document.getElementById('reasonsScreen');
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const popup = document.getElementById('victoryPopup');
+
+        const frame1 = `  /\\_/\\  
+ ( o.o ) 
+  > ^ <  
+/-------\\
+
+|       |
+\\-------/`;
+
+        const frame2 = `  /\\_/\\  
+ ( -.- ) 
+  > ^ <  
+/-------\\
+
+|       |
+\\-------/`;
+
+        function blink() {
+            catElement.textContent = frame2;
+            setTimeout(() => {
+                catElement.textContent = frame1;
+            }, 200);
+        }
+
+        catElement.textContent = frame1;
+
+        setInterval(() => {
+            if (Math.random() > 0.3) blink();
+        }, 3000);
+
+        function moveNoButton() {
+            const pad = 100;
+            const maxX = window.innerWidth - noBtn.offsetWidth - pad;
+            const maxY = window.innerHeight - noBtn.offsetHeight - pad;
+            const randomX = Math.max(pad, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(pad, Math.floor(Math.random() * maxY));
+
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+        }
+
+        noBtn.addEventListener('mouseenter', moveNoButton);
+
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        yesBtn.addEventListener('click', () => {
+            questionText.textContent = "Aww! But why? 🤔";
+            firstScreen.style.display = 'none';
+            reasonsScreen.style.display = 'flex';
+        });
+
+        function celebrate() {
+            popup.style.display = 'block';
+            playVictorySound();
+            spawnHearts();
+        }
+
+        function playVictorySound() {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioCtx.currentTime;
+
+            let osc1 = audioCtx.createOscillator();
+            let gain1 = audioCtx.createGain();
+
+            osc1.type = 'triangle';
+            osc1.frequency.setValueAtTime(523.25, now);
+            gain1.gain.setValueAtTime(0.1, now);
+            gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+
+            osc1.connect(gain1);
+            gain1.connect(audioCtx.destination);
+            osc1.start(now);
+            osc1.stop(now + 0.15);
+
+            setTimeout(() => {
+                let osc2 = audioCtx.createOscillator();
+                let gain2 = audioCtx.createGain();
+
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(659.25, now + 0.1);
+                gain2.gain.setValueAtTime(0.1, now + 0.1);
+                gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.start(now + 0.1);
+                osc2.stop(now + 0.3);
+            }, 100);
+        }
+
+        function spawnHearts() {
+            for (let i = 0; i < 40; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.classList.add('heart');
+                    heart.innerHTML = ['❤️', '💖', '💕', '✨', '💋']
+                        [Math.floor(Math.random() * 5)];
+
+                    heart.style.left = `${Math.random() * 100}vw`;
+                    heart.style.setProperty(
+                        '--rot',
+                        `${(Math.random() - 0.5) * 90}deg`
+                    );
+                    heart.style.animationDelay = `${Math.random() * 0.5}s`;
+
+                    document.body.appendChild(heart);
+
+                    setTimeout(() => heart.remove(), 2500);
+                }, i * 20);
+            }
+        }
+    </script>
+</body>
+</html>
